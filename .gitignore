@@ -1,0 +1,25 @@
+# Node
+node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Builds
+dist
+build
+.temp
+.tmp
+
+# IDE / OS
+.vscode
+.DS_Store
+Thumbs.db
+
+# Logs
+logs
+*.log
+
+# Captures / artifacts
+captures
+replays
