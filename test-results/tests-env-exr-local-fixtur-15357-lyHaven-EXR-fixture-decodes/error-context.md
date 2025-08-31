@@ -1,0 +1,67 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - generic [ref=e5]:
+    - generic [ref=e6]: TESSELARITY·CORE
+    - generic [ref=e8]:
+      - generic [ref=e9]:
+        - generic [ref=e10]: FPS
+        - generic [ref=e11]: —
+      - generic [ref=e12]:
+        - generic [ref=e13]: GPU ms
+        - generic [ref=e14]: —
+      - generic [ref=e15]:
+        - generic [ref=e16]: CPU ms
+        - generic [ref=e17]: —
+      - generic [ref=e18]:
+        - generic [ref=e19]: PASSES
+        - generic [ref=e20]: —
+  - generic [ref=e22]:
+    - generic [ref=e23]: CONTROL
+    - generic [ref=e25]:
+      - button "HDRIs" [ref=e26] [cursor=pointer]
+      - button "ALL TESTS" [ref=e27] [cursor=pointer]
+      - button "RECORD 5S" [ref=e28] [cursor=pointer]
+      - button "REPLAY" [ref=e29] [cursor=pointer]
+      - button "INSPECT" [ref=e30] [cursor=pointer]
+      - button "FULL" [ref=e31] [cursor=pointer]
+  - generic [ref=e33]:
+    - generic [ref=e34]: LOG
+    - generic [ref=e36]: "[boot] Engine type: Stub [boot] Device: NULL [boot] Browser: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/140.0.7339.16 Safari/537.36 [boot] WebGPU API: Available [boot] Adapter: Missing [boot] Device: Failed [boot] Error: No WebGPU adapter available"
+  - generic [ref=e38]:
+    - generic [ref=e39]: TESTS
+    - generic [ref=e41]:
+      - generic [ref=e42]:
+        - generic [ref=e43]: IDLE
+        - generic [ref=e44]: GPU constant color
+        - button "run" [ref=e45] [cursor=pointer]
+      - generic [ref=e46]:
+        - generic [ref=e47]: IDLE
+        - generic [ref=e48]: Render desc validator
+        - button "run" [ref=e49] [cursor=pointer]
+      - generic [ref=e50]:
+        - generic [ref=e51]: IDLE
+        - generic [ref=e52]: Compute desc validator
+        - button "run" [ref=e53] [cursor=pointer]
+      - generic [ref=e54]:
+        - generic [ref=e55]: IDLE
+        - generic [ref=e56]: Engine Type
+        - button "run" [ref=e57] [cursor=pointer]
+      - generic [ref=e58]:
+        - generic [ref=e59]: IDLE
+        - generic [ref=e60]: Engine Debug
+        - button "run" [ref=e61] [cursor=pointer]
+      - generic [ref=e62]:
+        - generic [ref=e63]: IDLE
+        - generic [ref=e64]: Bronze Cube (3D+Depth)
+        - button "run" [ref=e65] [cursor=pointer]
+      - generic [ref=e66]:
+        - generic [ref=e67]: IDLE
+        - generic [ref=e68]: Textured Quad (Sampling)
+        - button "run" [ref=e69] [cursor=pointer]
+      - generic [ref=e70]:
+        - generic [ref=e71]: IDLE
+        - generic [ref=e72]: Compute→Render
+        - button "run" [ref=e73] [cursor=pointer]
+```

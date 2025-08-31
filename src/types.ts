@@ -1,105 +1,42 @@
-/* ============================================================================
-   Core Types - The Frozen Contract
-   These types NEVER change. Everything else is implementation detail.
-   ============================================================================ */
+/**
+ * Core application types and interfaces
+ *
+ * These types represent the main API surface and should remain stable
+ * as they form the contract between different modules.
+ */
 
-export type Unsub = () => void;
+// Re-export core types for convenience
+export type { Engine } from './core/engine.js';
+export * from './core/types.js';
+export type { PanelController } from './ui/panel.js';
 
-export enum ErrorCode {
-  FormatMismatch = "FormatMismatch",
-  IllegalUsage = "IllegalUsage", 
-  MissingAttachment = "MissingAttachment",
-  CapabilityLack = "CapabilityLack",
-  SymbolConflict = "SymbolConflict",
-  LayoutDrift = "LayoutDrift",
-  DeviceLost = "DeviceLost",
+/**
+ * Common key-value type for configuration objects
+ */
+export type KV = Record<string, string | number | boolean>;
+
+/**
+ * Application bootstrap configuration
+ */
+export interface BootConfig {
+  /** Target element selector for mounting the app */
+  selector?: string;
+  /** Enable debug mode with additional logging */
+  debug?: boolean;
+  /** WebGPU adapter options (optional) */
+  adapterOptions?: Record<string, any>;
 }
 
-export type Diagnostic = {
-  code: ErrorCode;
-  message: string;
-  hint?: string;
-  where?: string;
-  passId?: string;
-};
-
-// Unified Binding Layout (frozen slots 0-15)
-export enum BindSlot {
-  Frame = 0,        // time, dt, resolution 
-  SimParams = 1,    // simulation parameters
-  RO_A = 2,         // read-only buffer A
-  RW_B = 3,         // read-write buffer B  
-  Indirect = 4,     // indirect draw commands
-  LUTs = 5,         // lookup tables
-  TexRO = 6,        // read-only textures
-  TexRW = 7,        // read-write textures
-  Samplers = 8,     // texture samplers
-  Debug = 9,        // debug info
-  Material = 10,    // material properties
-  Scene = 11,       // scene geometry  
-  Skin = 12,        // animation/skinning data
-  Staging = 13,     // staging buffers
-  SpareRO = 14,     // spare read-only slot
-  SpareRW = 15,     // spare read-write slot
+/**
+ * Application instance returned by boot()
+ */
+export interface TesselarityApp {
+  /** WebGPU engine instance */
+  engine: import('./core/engine.js').Engine;
+  /** UI panel controller */
+  panel: import('./ui/panel.js').PanelController;
+  /** HUD interface */
+  hud: import('./ui/hud.js').HUD;
+  /** Cleanup function */
+  destroy(): void;
 }
-
-export type TextureTarget = {
-  view: GPUTextureView;
-  format: GPUTextureFormat;
-  load: "clear" | "load";
-  store: "store" | "discard"; 
-  clear?: [number, number, number, number];
-};
-
-export type RenderPassDesc = {
-  id: string;
-  reads?: string[];
-  writes?: string[];
-  targets: TextureTarget[];
-  bindSlots: BindSlot[];
-  vsWGSL: string;
-  fsWGSL: string;
-  defines?: Record<string, string | number | boolean>;
-  label?: string;
-};
-
-export type ComputePassDesc = {
-  id: string;
-  reads?: string[];
-  writes?: string[];
-  bindSlots: BindSlot[];
-  entry: string;
-  workgroups: [number, number, number];
-  csWGSL: string;
-  defines?: Record<string, string | number | boolean>;
-  label?: string;
-};
-
-export type PassDesc = RenderPassDesc | ComputePassDesc;
-
-export type DeviceCaps = {
-  preferredColorFormat: GPUTextureFormat;
-  timestampSupported: boolean;
-  limits: GPUSupportedLimits;
-};
-
-export type DebugSnapshot = {
-  timeMs: number;
-  fps: number;
-  passes: Array<{
-    id: string;
-    kind: "render" | "compute";
-    gpuMs?: number;
-    cpuMs?: number;
-    reads: string[];
-    writes: string[];
-    targets?: string[];
-    errors?: Diagnostic[];
-  }>;
-  resources: Array<{
-    id: string;
-    kind: "buffer" | "texture";
-    info: string;
-  }>;
-  errors: Diagnostic[];
-};

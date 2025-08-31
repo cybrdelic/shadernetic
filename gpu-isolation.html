@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>WebGPU Isolation Harness</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      body {
+        background: #0f1114;
+        color: #e5e9ef;
+        font:
+          14px/1.45 system-ui,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+        margin: 0;
+        padding: 16px;
+      }
+      h1 {
+        font-size: 18px;
+        margin: 0 0 12px;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 8px;
+      }
+      button {
+        padding: 6px 12px;
+        background: #1c2229;
+        color: #e5e9ef;
+        border: 1px solid #33404d;
+        border-radius: 4px;
+        cursor: pointer;
+        font: inherit;
+      }
+      button:hover {
+        background: #26303a;
+      }
+      button:active {
+        background: #303c47;
+      }
+      label {
+        font-size: 12px;
+        opacity: 0.8;
+        margin-right: 8px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      input {
+        background: #161b21;
+        border: 1px solid #303a44;
+        color: #d8dde2;
+        padding: 3px 6px;
+        border-radius: 4px;
+        width: 70px;
+      }
+      #log {
+        white-space: pre-wrap;
+        font-family: ui-monospace, Consolas, monaco, monospace;
+        background: #000;
+        padding: 12px;
+        border: 1px solid #2d3640;
+        border-radius: 6px;
+        max-height: 50vh;
+        overflow: auto;
+      }
+      .ok {
+        color: #6ad1ff;
+      }
+      .warn {
+        color: #ffd06a;
+      }
+      .err {
+        color: #ff7d74;
+      }
+      canvas {
+        width: 480px;
+        height: 270px;
+        border: 1px solid #2d3640;
+        display: block;
+        margin: 10px 0;
+        background: #000;
+      }
+      footer {
+        margin-top: 14px;
+        font-size: 12px;
+        opacity: 0.65;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>WebGPU Isolation Harness</h1>
+    <p>
+      Run targeted tests to identify which feature combination (if any) triggers device loss. Keep
+      the tab focused. Copy the log after a failure.
+    </p>
+    <div class="row">
+      <button id="btn-basic">Basic</button>
+      <button id="btn-ts">Timestamp Spam</button>
+      <button id="btn-tex">Large Texture Flood</button>
+      <button id="btn-exr">Sim EXR Decode</button>
+      <button id="btn-pmrem-prog">Sim PMREM Progressive</button>
+      <button id="btn-pmrem-imm">Sim PMREM Immediate</button>
+      <button id="btn-seq">Sequence All</button>
+      <button id="btn-cancel">Cancel</button>
+      <button id="btn-clear">Clear Log</button>
+    </div>
+    <div class="row">
+      <label>Duration (s)<input id="dur" type="number" min="1" value="5" /></label>
+      <label>PMREM Size<input id="pmSize" type="number" min="128" value="512" /></label>
+      <label>Textures<input id="texCount" type="number" min="8" value="64" /></label>
+      <label>Timestamps/frame<input id="tsCount" type="number" min="4" value="32" /></label>
+    </div>
+    <canvas id="cv" width="480" height="270"></canvas>
+    <div id="log" aria-live="polite"></div>
+    <footer>
+      Hint after device loss will appear. Tests are synthetic approximations (no app code).
+    </footer>
+    <script type="module" src="/src/gpu-isolation.js"></script>
+  </body>
+</html>

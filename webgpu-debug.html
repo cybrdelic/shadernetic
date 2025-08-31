@@ -1,0 +1,56 @@
+<!doctype html>
+<html>
+  <head>
+    <title>WebGPU Debug</title>
+  </head>
+  <body>
+    <script>
+      console.log('Starting WebGPU debug...');
+
+      // Check if WebGPU is available
+      console.log('navigator.gpu:', 'gpu' in navigator);
+
+      if ('gpu' in navigator) {
+        console.log('navigator.gpu object:', navigator.gpu);
+
+        navigator.gpu
+          .requestAdapter()
+          .then((adapter) => {
+            console.log('Adapter:', adapter);
+
+            if (adapter) {
+              console.log('Adapter features:', adapter.features);
+              console.log('Adapter limits:', adapter.limits);
+
+              adapter
+                .requestDevice()
+                .then((device) => {
+                  console.log('Device:', device);
+                  console.log('Device queue:', device.queue);
+
+                  // Try to get preferred canvas format
+                  try {
+                    const format = navigator.gpu.getPreferredCanvasFormat();
+                    console.log('Preferred canvas format:', format);
+                  } catch (e) {
+                    console.error('Error getting preferred canvas format:', e);
+                  }
+
+                  console.log('✅ WebGPU is working!');
+                })
+                .catch((e) => {
+                  console.error('❌ Device request failed:', e);
+                });
+            } else {
+              console.error('❌ No adapter available');
+            }
+          })
+          .catch((e) => {
+            console.error('❌ Adapter request failed:', e);
+          });
+      } else {
+        console.error('❌ WebGPU not available in navigator');
+      }
+    </script>
+  </body>
+</html>

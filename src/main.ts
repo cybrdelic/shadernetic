@@ -1,69 +1,77 @@
-/* ============================================================================
-   Tesselarity — Clean Architecture Bootstrap
-   Entry point that wires together the core systems without coupling
-   ============================================================================ */
+/**
+ * Main Tesselarity API entry point
+ *
+ * This module provides a clean, typed interface for initializing and using
+ * the Tesselarity WebGPU engine with sensible defaults.
+ */
 
-import { createSurface } from './engine/surface';
-import { ParamStore, DEFAULTS } from './params/store';
-import { buildGraph } from './graph/builder';
-import { createResourceManager } from './engine/resources';
-import { Inspector } from './ui/inspector';
-import { ParamPanel } from './ui/params';
-import { createEngine } from './engine/core';
+import { boot } from './boot.ts';
+import type { BootConfig, TesselarityApp } from './types.ts'; /**
+ * Initialize Tesselarity with optional configuration
+ *
+ * @param config - Bootstrap configuration options
+ * @returns Promise resolving to the initialized application instance
+ *
+ * @example
+ * ```typescript
+ * import { init } from './src/main.js';
+ *
+ * const app = await init({
+ *   selector: '#my-canvas-container',
+ *   debug: true
+ * });
+ *
+ * // Use app.engine, app.panel, app.hud...
+ * ```
+ */
+export async function init(config: BootConfig = {}): Promise<TesselarityApp> {
+  const { selector = '#app', debug = false } = config;
 
-export async function boot(selector = "#app") {
-  const host = document.querySelector(selector) as HTMLElement;
-  if (!host) throw new Error(`No element found: ${selector}`);
+  if (debug) {
+    console.log('[Tesselarity] Initializing with config:', config);
+  }
 
-  // 1) Surface (WebGPU + canvas)
-  const surface = await createSurface(host);
-  
-  // 2) Resource Manager (buffers/textures/pipelines)
-  const rm = createResourceManager(surface.device);
-  
-  // 3) Parameters (all knobs in one place)
-  const params = new ParamStore(DEFAULTS);
-  
-  // 4) Engine (pass execution + validation)
-  const engine = createEngine({ surface, rm, params });
-  
-  // 5) UI Components
-  const inspector = new Inspector(engine);
-  const paramPanel = new ParamPanel(params);
-  
-  // 6) Wire everything together
-  params.onChange((path, value) => {
-    // Rebuild graph when feature flags change
-    if (path.startsWith('features.')) {
-      engine.rebuildGraph();
-    }
-    // Update uniforms for live params
-    engine.updateParam(path, value);
-  });
+  // Boot the application using the existing boot function
+  await boot(selector);
 
-  // 7) Hotkeys
-  window.addEventListener('keydown', (e) => {
-    if (e.key === '~' || e.key === '`') inspector.toggle();
-    if (e.key === 'r' || e.key === 'R') engine.record(5);
-    if (e.key === 'p' || e.key === 'P') engine.replay();
-  });
+  // Extract the exposed instances from the global window object
+  const globalApp = (window as any).__tesselarity;
+  if (!globalApp) {
+    throw new Error('Failed to initialize Tesselarity - boot process incomplete');
+  }
 
-  // 8) Start the loop
-  engine.start();
-  
-  // Expose for dev console
-  (window as any).__tesselarity = { engine, params, rm, inspector };
-  
-  return { engine, params, rm };
+  // Return a clean API interface
+  return {
+    engine: globalApp.engine,
+    panel: globalApp.panel,
+    hud: globalApp.hud,
+    destroy() {
+      // Clean shutdown
+      globalApp.engine?.stop?.();
+      // Remove UI elements
+      document.querySelectorAll('.ui-corner').forEach((el) => el.remove());
+      // Clean up global reference
+      delete (window as any).__tesselarity;
+      delete (window as any).__tesselarity_updateSize;
+    },
+  };
 }
 
-// Auto-boot if DOM ready
-if (document.readyState !== 'loading') {
-  const host = document.getElementById('app');
-  if (host) boot('#app');
-} else {
-  document.addEventListener('DOMContentLoaded', () => {
-    const host = document.getElementById('app');
-    if (host) boot('#app');
-  });
+/**
+ * Quick start with minimal configuration
+ * Automatically mounts to #app element if present
+ */
+export async function quickStart(): Promise<TesselarityApp | null> {
+  const appElement = document.getElementById('app');
+  if (!appElement) {
+    console.warn('[Tesselarity] No #app element found for quick start');
+    return null;
+  }
+
+  return init({ selector: '#app' });
 }
+
+// Re-export important types for consumers
+export type { Engine } from './core/engine.ts';
+export type { BootConfig, TesselarityApp } from './types.ts';
+export type { PanelController } from './ui/panel.ts';
